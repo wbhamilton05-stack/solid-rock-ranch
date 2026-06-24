@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ranch Brain — Kevin Peel's Guide to Running the Spread with a Robot Cowboy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rye&family=Bitter:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Oswald:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#BF5700;        /* Texas burnt orange */
+  --orange-2:#E2711D;
+  --orange-bright:#F2922B;
+  --rust:#9E3B1B;
+  --leather:#3E2C18;
+  --leather-2:#553C20;
+  --leather-dark:#241910;
+  --char:#15110B;
+  --bone:#F4EBD6;
+  --bone-2:#E7D8B6;
+  --bone-3:#D8C49A;
+  --gold:#CDA349;
+  --sage:#6E7A4E;
+  --blood:#7E2A14;
+  --ink:#2A2014;            /* text on bone */
+  --ink-soft:#5b4a33;
+  --cream:#F3E7CC;          /* text on dark */
+  --cream-soft:#cbb389;
+  --tag:#F4C518;            /* ear-tag yellow */
+  --shadow: 0 18px 50px rgba(0,0,0,.45);
+  --font-display:'Alfa Slab One','Rockwell',Georgia,serif;
+  --font-western:'Rye','Alfa Slab One',serif;
+  --font-body:'Bitter',Georgia,'Times New Roman',serif;
+  --font-stamp:'Special Elite','Courier New',monospace;
+  --font-ui:'Oswald','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-body);
+  background:var(--char);
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ====================== DECK + SLIDES ====================== */
+.deck{position:fixed;inset:0;overflow:hidden}
+.slide{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  opacity:0;visibility:hidden;
+  transition:opacity .55s ease, visibility .55s;
+  z-index:1;
+  -webkit-overflow-scrolling:touch;
+}
+.slide.active{opacity:1;visibility:visible;z-index:2}
+.slide.prevving{z-index:1}
+.si{
+  min-height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(46px,7vh,96px) clamp(20px,5.5vw,90px);
+}
+.col{width:100%;max-width:1120px}
+.col.narrow{max-width:880px}
+.col.wide{max-width:1240px}
+.slide.active .col{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* ====================== BACKGROUNDS ====================== */
+.s-dark{
+  background:
+    radial-gradient(120% 90% at 50% -10%, #3a2a18 0%, #221708 55%, #120d07 100%);
+  color:var(--cream);
+}
+.s-leather{
+  background:
+    radial-gradient(140% 120% at 80% 0%, #5a3f22 0%, #3a2914 45%, #1c1309 100%);
+  color:var(--cream);
+}
+.s-bone{
+  background:
+    radial-gradient(120% 100% at 50% 0%, #fbf4e3 0%, #f1e6cd 60%, #e6d6b3 100%);
+  color:var(--ink);
+}
+.s-orange{
+  background:
+    radial-gradient(120% 110% at 50% -10%, #e2711d 0%, #c25800 48%, #9b4400 100%);
+  color:#fff5e6;
+}
+.s-night{
+  background:
+    radial-gradient(110% 80% at 50% 120%, #43331c 0%, #1d150b 60%, #0d0a06 100%);
+  color:var(--cream);
+}
+/* faint hide/leather noise overlay on dark slides */
+.s-dark::after,.s-leather::after,.s-night::after,.s-orange::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+.s-bone::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/></svg>");
+}
+
+/* ====================== TYPE ====================== */
+.kicker{
+  font-family:var(--font-ui);font-weight:600;
+  letter-spacing:.34em;text-transform:uppercase;
+  font-size:clamp(11px,1.5vw,15px);
+  color:var(--orange-bright);
+  display:inline-flex;align-items:center;gap:.7em;
+  margin-bottom:.9rem;
+}
+.s-bone .kicker{color:var(--rust)}
+.s-orange .kicker{color:#3a1c00}
+.kicker::before,.kicker::after{content:"";width:30px;height:2px;background:currentColor;opacity:.6}
+.kicker.solo::after{display:none}
+.eyebrow{
+  font-family:var(--font-stamp);font-size:clamp(11px,1.5vw,14px);
+  letter-spacing:.12em;color:var(--cream-soft);text-transform:uppercase;
+}
+.s-bone .eyebrow{color:var(--ink-soft)}
+h1.title{
+  font-family:var(--font-display);
+  font-size:clamp(50px,10.5vw,150px);
+  line-height:.92;letter-spacing:-.5px;
+  text-transform:uppercase;
+  color:#fff3df;
+  text-shadow:0 4px 0 rgba(0,0,0,.25), 0 16px 38px rgba(0,0,0,.5);
+}
+h2.head{
+  font-family:var(--font-display);
+  font-size:clamp(34px,6.4vw,82px);
+  line-height:.98;letter-spacing:-.4px;text-transform:uppercase;
+  margin-bottom:.5em;
+}
+.s-dark h2.head,.s-leather h2.head,.s-night h2.head{color:#fdeecf}
+.s-bone h2.head{color:var(--ink)}
+.s-orange h2.head{color:#fff6e9;text-shadow:0 3px 0 rgba(120,40,0,.35)}
+h3.sub{
+  font-family:var(--font-western);
+  font-weight:400;font-size:clamp(20px,3vw,34px);
+  color:var(--orange-bright);letter-spacing:.5px;margin-bottom:.6em;line-height:1.1;
+}
+.s-bone h3.sub{color:var(--rust)}
+.lede{
+  font-size:clamp(17px,2.25vw,25px);line-height:1.5;font-weight:400;
+  max-width:42ch;color:var(--cream);
+}
+.s-bone .lede{color:var(--ink)}
+.lede.center,.center{text-align:center}
+.lede.wide{max-width:58ch}
+.muted{opacity:.8}
+strong,b{font-weight:700}
+.s-dark strong,.s-leather strong,.s-night strong{color:var(--orange-bright)}
+.s-bone strong{color:var(--rust)}
+em.hand{font-family:var(--font-western);font-style:normal;color:var(--gold)}
+.big{font-size:clamp(20px,2.7vw,30px);line-height:1.45}
+
+.center-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
+
+/* ====================== EAR-TAG SLIDE COUNTER + HUD ====================== */
+.hud{position:fixed;inset:0;pointer-events:none;z-index:50}
+.progress{position:absolute;top:0;left:0;height:6px;width:0;
+  background:linear-gradient(90deg,var(--orange),var(--orange-bright),var(--tag));
+  box-shadow:0 0 14px rgba(242,146,43,.6);transition:width .5s ease}
+.brandmark{
+  position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(14px,3vh,30px);
+  font-family:var(--font-ui);font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  font-size:clamp(10px,1.3vw,13px);color:var(--cream-soft);
+  display:flex;align-items:center;gap:.6em;opacity:.85;
+}
+.brandmark .lh-mini{width:34px;height:22px;color:var(--orange-bright)}
+.s-bone ~ .hud .brandmark,.brandmark{}
+.nav{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(14px,3vh,28px);
+  display:flex;align-items:center;gap:10px;pointer-events:auto}
+.navbtn{
+  font-family:var(--font-ui);font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  font-size:13px;color:#fff3df;cursor:pointer;
+  background:linear-gradient(180deg,var(--leather-2),var(--leather-dark));
+  border:1.5px solid #6d4d28;border-radius:9px;padding:10px 15px;
+  box-shadow:0 4px 0 #1a1108, var(--shadow);transition:transform .12s, box-shadow .12s;
+  user-select:none;
+}
+.navbtn:hover{transform:translateY(-1px)}
+.navbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a1108}
+/* big light side overlay nav zones */
+.edge{position:fixed;top:0;bottom:0;width:clamp(74px,12vw,168px);z-index:40;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;
+  pointer-events:auto;user-select:none;-webkit-tap-highlight-color:transparent;
+  opacity:.62;transition:opacity .25s ease, background .25s ease}
+.edge-prev{left:0;background:linear-gradient(90deg,rgba(18,12,6,.34),rgba(18,12,6,0))}
+.edge-next{right:0;background:linear-gradient(270deg,rgba(18,12,6,.34),rgba(18,12,6,0))}
+.edge:hover{opacity:1}
+.edge-prev:hover{background:linear-gradient(90deg,rgba(18,12,6,.5),rgba(18,12,6,0))}
+.edge-next:hover{background:linear-gradient(270deg,rgba(18,12,6,.5),rgba(18,12,6,0))}
+.edge .chev{width:clamp(54px,7vw,90px);height:clamp(54px,7vw,90px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:clamp(30px,4.4vw,54px);color:#fff3df;line-height:1;
+  background:rgba(25,17,9,.34);border:2px solid rgba(243,231,210,.5);
+  box-shadow:0 8px 24px rgba(0,0,0,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  padding-bottom:.06em;transition:transform .2s ease, background .2s ease, border-color .2s ease}
+.edge:hover .chev{background:var(--orange);border-color:#ffe6c2;color:#fff;transform:scale(1.07)}
+.edge:active .chev{transform:scale(.96)}
+.edge .edgelbl{font-family:var(--font-ui);font-weight:600;text-transform:uppercase;letter-spacing:.2em;
+  font-size:clamp(9px,1.25vw,12px);color:var(--cream-soft);opacity:.92}
+.edge:hover .edgelbl{color:#fff3df}
+.edge.flash{animation:edgeflash 1.4s ease 2}
+@keyframes edgeflash{0%,100%{opacity:.62}50%{opacity:1}}
+@media (max-width:760px){.edge .edgelbl{display:none}.edge{width:62px}}
+.tag{
+  position:absolute;top:clamp(16px,3vh,30px);right:clamp(16px,3vw,40px);
+  pointer-events:none;
+}
+.tag .eartag{
+  position:relative;font-family:var(--font-ui);font-weight:700;
+  background:var(--tag);color:#3a2c00;border-radius:8px;
+  padding:8px 14px 8px 22px;font-size:clamp(13px,1.6vw,17px);letter-spacing:.06em;
+  box-shadow:var(--shadow);border:2px solid #d6a800;
+}
+.tag .eartag::before{content:"";position:absolute;left:-9px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;border-radius:50%;background:var(--tag);border:2px solid #d6a800}
+.hint{
+  position:absolute;left:50%;bottom:clamp(14px,3vh,26px);transform:translateX(-50%);
+  font-family:var(--font-stamp);font-size:12px;letter-spacing:.1em;color:var(--cream-soft);
+  text-transform:uppercase;opacity:.7;text-align:center;white-space:nowrap;
+}
+
+/* ====================== COMPONENTS ====================== */
+/* card grid */
+.cards{display:grid;gap:clamp(14px,1.8vw,22px);margin-top:1.6rem}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:rgba(255,247,230,.06);border:1.5px solid rgba(205,163,73,.32);
+  border-radius:16px;padding:clamp(16px,1.8vw,24px);
+  box-shadow:0 10px 26px rgba(0,0,0,.25);position:relative;overflow:hidden;
+}
+.s-bone .card{background:#fffaef;border-color:#cdb888;box-shadow:0 10px 24px rgba(120,90,40,.16)}
+.card .ico{font-size:clamp(28px,3.4vw,42px);line-height:1;display:block;margin-bottom:.5rem}
+.card h4{font-family:var(--font-ui);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  font-size:clamp(15px,1.9vw,21px);margin-bottom:.35rem;color:var(--orange-bright)}
+.s-bone .card h4{color:var(--rust)}
+.card p{font-size:clamp(13.5px,1.55vw,17px);line-height:1.42;opacity:.92}
+.card .tagnum{position:absolute;top:10px;right:14px;font-family:var(--font-display);
+  font-size:clamp(20px,2.4vw,30px);opacity:.16}
+
+/* comparison / VS panel */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(12px,2vw,26px);align-items:stretch;margin-top:1.4rem}
+.vs .panel{border-radius:16px;padding:clamp(16px,2vw,26px);border:1.5px solid}
+.vs .bad{background:rgba(126,42,20,.14);border-color:rgba(158,59,27,.5)}
+.vs .good{background:rgba(110,122,78,.14);border-color:rgba(110,122,78,.55)}
+.s-bone .vs .bad{background:#f7e3da}.s-bone .vs .good{background:#eaeed9}
+.vs h4{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  font-size:clamp(14px,1.7vw,19px);margin-bottom:.7rem;display:flex;align-items:center;gap:.4em}
+.vs .bad h4{color:#e08a6f}.vs .good h4{color:#b6c47e}
+.s-bone .vs .bad h4{color:var(--blood)}.s-bone .vs .good h4{color:#566032}
+.vs ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.vs li{font-size:clamp(13.5px,1.5vw,17px);line-height:1.38;padding-left:1.5em;position:relative}
+.vs .bad li::before{content:"✗";position:absolute;left:0;color:#d9714f;font-weight:700}
+.vs .good li::before{content:"✓";position:absolute;left:0;color:#9fb15f;font-weight:700}
+.vs .divider{display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:clamp(22px,3vw,40px);color:var(--gold);opacity:.8}
+
+/* stat callout */
+.stat{font-family:var(--font-display);font-size:clamp(70px,15vw,180px);line-height:.85;
+  color:var(--orange-bright);text-shadow:0 6px 0 rgba(0,0,0,.18)}
+.s-bone .stat{color:var(--orange)}
+.stat-label{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.14em;
+  font-size:clamp(15px,2vw,22px);margin-top:.6rem;color:var(--cream-soft)}
+.s-bone .stat-label{color:var(--ink-soft)}
+
+/* metric dashboard */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:1.5rem}
+.metric{background:rgba(0,0,0,.18);border:1.5px solid rgba(205,163,73,.3);border-radius:14px;
+  padding:clamp(14px,1.6vw,22px);text-align:center}
+.s-bone .metric{background:#fffaef;border-color:#cdb888}
+.metric .num{font-family:var(--font-display);font-size:clamp(30px,4vw,52px);color:var(--orange-bright);line-height:1}
+.s-bone .metric .num{color:var(--orange)}
+.metric .lab{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.08em;
+  font-size:clamp(11px,1.3vw,14px);margin-top:.5rem;opacity:.85}
+
+/* step flow */
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:1.5rem}
+.step{display:flex;gap:18px;align-items:flex-start;
+  background:rgba(255,247,230,.05);border:1.5px solid rgba(205,163,73,.28);
+  border-radius:14px;padding:clamp(14px,1.6vw,20px)}
+.s-bone .step{background:#fffaef;border-color:#cdb888}
+.step .n{flex:none;width:clamp(42px,5vw,58px);height:clamp(42px,5vw,58px);border-radius:12px;
+  background:linear-gradient(180deg,var(--orange-2),var(--rust));color:#fff;
+  font-family:var(--font-display);font-size:clamp(20px,2.6vw,30px);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.step .body h4{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.05em;
+  font-weight:700;font-size:clamp(15px,1.9vw,21px);color:var(--orange-bright);margin-bottom:.25rem}
+.s-bone .step .body h4{color:var(--rust)}
+.step .body p{font-size:clamp(13.5px,1.55vw,17.5px);line-height:1.45;opacity:.92}
+
+/* quote */
+.quote{position:relative;margin-top:1rem;padding:clamp(20px,3vw,40px) clamp(24px,4vw,60px)}
+.quote::before{content:"\201C";font-family:var(--font-display);position:absolute;left:-6px;top:-26px;
+  font-size:clamp(90px,16vw,180px);color:var(--orange);opacity:.28;line-height:1}
+.quote p{font-size:clamp(22px,3.6vw,46px);line-height:1.18;font-style:italic;font-family:var(--font-body);font-weight:600}
+.quote .cite{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.14em;
+  font-size:clamp(12px,1.5vw,16px);margin-top:1.2rem;color:var(--orange-bright)}
+.s-bone .quote .cite{color:var(--rust)}
+
+/* icon list */
+.iconlist{display:flex;flex-direction:column;gap:12px;margin-top:1.4rem}
+.iconlist .row{display:flex;gap:16px;align-items:flex-start}
+.iconlist .row .e{font-size:clamp(24px,3vw,34px);flex:none;width:1.5em;text-align:center}
+.iconlist .row .t{font-size:clamp(15px,1.85vw,20px);line-height:1.42;padding-top:.15em}
+.iconlist .row .t b{color:var(--orange-bright)}
+.s-bone .iconlist .row .t b{color:var(--rust)}
+
+/* code / ask block */
+.code{background:#120d07;border-radius:14px;margin-top:1.4rem;
+  border:1.5px solid #4a361f;overflow:hidden;box-shadow:var(--shadow)}
+.code .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1d1409;border-bottom:1.5px solid #382711}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block}
+.code .bar .r{background:#c0533a}.code .bar .y{background:#d6a13a}.code .bar .g{background:#7f9a4e}
+.code .bar span{margin-left:auto;font-family:var(--font-stamp);font-size:11px;color:#9c8559;letter-spacing:.1em}
+.code pre{padding:clamp(16px,2vw,24px);font-family:var(--font-stamp);
+  font-size:clamp(13px,1.55vw,16.5px);line-height:1.6;color:#e8dcc0;white-space:pre-wrap;overflow-x:auto}
+.code .you{color:var(--orange-bright)}
+.code .hand{color:#a9c06a}
+.code .cmt{color:#8a7350}
+
+/* folder tree */
+.tree{font-family:var(--font-stamp);font-size:clamp(13px,1.55vw,17px);line-height:1.85;
+  background:rgba(0,0,0,.22);border:1.5px solid rgba(205,163,73,.3);border-radius:14px;
+  padding:clamp(16px,2vw,26px);margin-top:1.3rem;color:var(--cream)}
+.s-bone .tree{background:#fffaef;border-color:#cdb888;color:var(--ink)}
+.tree .f{color:var(--orange-bright)}
+.s-bone .tree .f{color:var(--rust)}
+.tree .c{color:var(--cream-soft)}
+.s-bone .tree .c{color:var(--ink-soft)}
+
+/* timeline */
+.timeline{position:relative;margin-top:1.8rem;padding-left:8px}
+.timeline .line{position:absolute;left:24px;top:6px;bottom:6px;width:3px;
+  background:linear-gradient(var(--orange),var(--gold));border-radius:3px;opacity:.7}
+.timeline .ev{position:relative;padding:0 0 22px 64px}
+.timeline .ev .dot{position:absolute;left:12px;top:2px;width:27px;height:27px;border-radius:50%;
+  background:var(--orange);border:4px solid var(--char);box-shadow:0 0 0 2px var(--orange)}
+.s-bone .timeline .ev .dot{border-color:var(--bone)}
+.timeline .ev h4{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.05em;
+  font-weight:700;font-size:clamp(15px,1.8vw,20px);color:var(--orange-bright)}
+.s-bone .timeline .ev h4{color:var(--rust)}
+.timeline .ev p{font-size:clamp(13.5px,1.5vw,17px);line-height:1.42;opacity:.9}
+
+/* pills / ear tags inline */
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:1.3rem}
+.pill{font-family:var(--font-ui);font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  font-size:clamp(11px,1.4vw,14px);padding:7px 14px;border-radius:30px;
+  background:rgba(242,146,43,.14);border:1.5px solid var(--orange);color:var(--orange-bright)}
+.s-bone .pill{background:#f6e7cf;color:var(--rust);border-color:var(--rust)}
+
+/* sticky note — Will's roasts */
+.note{position:relative;margin-top:1.6rem;background:#f7e9c4;color:#3a2c12;
+  border-radius:4px;padding:clamp(16px,2vw,24px) clamp(18px,2.4vw,28px);
+  font-family:var(--font-stamp);font-size:clamp(13.5px,1.6vw,17.5px);line-height:1.5;
+  box-shadow:6px 10px 26px rgba(0,0,0,.4);transform:rotate(-1.3deg);
+  border-left:6px solid var(--orange)}
+.note::before{content:"📌";position:absolute;top:-14px;left:18px;font-size:24px;transform:rotate(8deg)}
+.note .lbl{font-family:var(--font-ui);font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  font-size:12px;color:var(--rust);display:block;margin-bottom:.5rem}
+.note.r{transform:rotate(1.1deg)}
+
+/* stamp badge */
+.stamp{display:inline-block;font-family:var(--font-ui);font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;font-size:clamp(11px,1.4vw,14px);
+  color:var(--blood);border:3px solid var(--blood);border-radius:8px;
+  padding:8px 14px;transform:rotate(-7deg);opacity:.9;
+  box-shadow:inset 0 0 0 2px rgba(126,42,20,.2)}
+.stamp.green{color:var(--sage);border-color:var(--sage)}
+
+/* "from Will's spread" callout */
+.willbox{margin-top:1.5rem;display:flex;gap:16px;align-items:flex-start;
+  background:linear-gradient(100deg,rgba(191,87,0,.16),rgba(205,163,73,.08));
+  border:1.5px solid var(--orange);border-left-width:6px;border-radius:12px;
+  padding:clamp(14px,1.8vw,22px)}
+.s-bone .willbox{background:linear-gradient(100deg,#f7e4c8,#f3ead3)}
+.willbox .wi{font-size:clamp(26px,3vw,38px);flex:none}
+.willbox .wt{font-size:clamp(13.5px,1.55vw,17.5px);line-height:1.46}
+.willbox .wt b{color:var(--orange-bright);font-family:var(--font-ui);letter-spacing:.04em;text-transform:uppercase;font-size:.92em}
+.s-bone .willbox .wt b{color:var(--rust)}
+
+/* generic helpers */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,46px);align-items:center}
+.row2.tilt{align-items:start}
+.spacer{height:1rem}
+.divider-wire{height:30px;margin:1.4rem 0;background-repeat:repeat-x;background-position:center;
+  background-size:120px 30px;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><line x1='0' y1='15' x2='120' y2='15' stroke='%23CDA349' stroke-width='2'/><g stroke='%23CDA349' stroke-width='2'><line x1='54' y1='5' x2='66' y2='25'/><line x1='66' y1='5' x2='54' y2='25'/><line x1='58' y1='15' x2='50' y2='10'/><line x1='62' y1='15' x2='70' y2='20'/></g></svg>");}
+.lh-emblem{color:var(--orange-bright);filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+ul.clean{list-style:none;display:flex;flex-direction:column;gap:.7rem;margin-top:1.2rem}
+ul.clean li{position:relative;padding-left:1.7em;font-size:clamp(15px,1.85vw,20px);line-height:1.45}
+ul.clean li::before{content:"🤘";position:absolute;left:0;font-size:.95em}
+.kbd{font-family:var(--font-ui);font-weight:600;background:#2a1d0f;
+  border:1.5px solid #5a4126;border-radius:6px;padding:2px 9px;color:#fdeecf;font-size:.85em;
+  box-shadow:0 2px 0 #160f07}
+.fineprint{font-family:var(--font-stamp);font-size:clamp(11px,1.35vw,13.5px);letter-spacing:.04em;
+  opacity:.7;margin-top:1.4rem;line-height:1.5}
+
+/* title slide bits */
+.title-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.title-sub{font-family:var(--font-western);font-size:clamp(18px,3.4vw,40px);color:var(--gold);
+  margin-top:.4rem;letter-spacing:.5px;line-height:1.15;max-width:24ch}
+.proprietor{margin-top:1.7rem;display:inline-flex;flex-direction:column;align-items:center;gap:.3rem}
+.brand-rope{display:flex;align-items:center;gap:.8rem;font-family:var(--font-ui);
+  text-transform:uppercase;letter-spacing:.2em;font-size:clamp(11px,1.5vw,15px);color:var(--cream-soft)}
+.brand-rope b{color:var(--orange-bright)}
+
+/* responsive */
+@media (max-width:760px){
+  .cards.c3,.cards.c4{grid-template-columns:1fr 1fr}
+  .row2{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}
+  .vs .divider{transform:rotate(90deg);padding:6px 0}
+  .tag{top:10px;right:12px}
+  .nav .navbtn{padding:9px 12px;font-size:12px}
+  .brandmark span.bm-txt{display:none}
+}
+@media (max-width:480px){
+  .cards.c2,.cards.c3,.cards.c4{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide{transition:opacity .2s}
+  .slide.active .col{animation:none}
+}
+/* ===================== EASTER EGGS / FX ===================== */
+#eartag{cursor:pointer;pointer-events:auto}
+.lh-emblem{transition:transform .45s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.lh-emblem:hover{transform:rotate(2deg) scale(1.02)}
+.lh-emblem.buck{animation:buck .66s ease}
+@keyframes buck{0%{transform:none}22%{transform:rotate(-9deg) scale(1.06)}48%{transform:rotate(7deg) scale(1.04)}72%{transform:rotate(-4deg)}100%{transform:none}}
+.rt{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(18px);z-index:90;
+  background:linear-gradient(180deg,var(--orange-2),var(--rust));color:#fff5e6;
+  font-family:var(--font-ui);font-weight:600;letter-spacing:.03em;
+  padding:13px 24px;border-radius:40px;border:2px solid #ffd9a8;
+  box-shadow:0 16px 44px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  font-size:clamp(13px,1.7vw,18px);max-width:84vw;text-align:center;
+  transition:opacity .3s ease, transform .3s ease}
+.rt.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.takeover{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:.5rem;opacity:0;pointer-events:none;transition:opacity .35s ease;
+  background:radial-gradient(circle at 50% 38%,#f2922b,#bf5700 58%,#7e2a14 100%)}
+.takeover.show{opacity:1}
+.takeover .bigword{font-family:var(--font-display);font-size:clamp(60px,17vw,210px);color:#fff3df;
+  text-transform:uppercase;line-height:.86;text-align:center;text-shadow:0 7px 0 rgba(0,0,0,.22)}
+.takeover .subword{font-family:var(--font-western);font-size:clamp(18px,3.4vw,38px);color:#3a1400}
+.fx{position:fixed;top:-9vh;z-index:96;pointer-events:none;will-change:transform,opacity}
+@keyframes fxfall{to{transform:translateY(120vh) rotate(var(--r,360deg));opacity:.15}}
+</style>
+</head>
+<body>
+<!--
+  🤘 Howdy, code-snooper. If you're readin' the source, you're a bigger nerd than Will —
+  and the man watches YouTube videos about NOTE-TAKING for fun. Since you're back here:
+  try typing "hookem", "bevo", "brisket", or "moo" on the deck. Or the Konami code. Hook 'em.
+  Built for Kevin Peel & Solid Rock Ranch. OU still sucks. — W.H.
+-->
+
+<!-- ============ REUSABLE SVG SYMBOLS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="longhorn" viewBox="0 0 640 360">
+    <g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <!-- horns -->
+      <path d="M298 172 C 244 132, 150 126, 80 150 C 44 162, 26 150, 34 118" stroke-width="20"/>
+      <path d="M342 172 C 396 132, 490 126, 560 150 C 596 162, 614 150, 606 118" stroke-width="20"/>
+      <!-- skull outline -->
+      <path d="M320 158 C 272 158, 252 186, 252 224 C 252 254, 266 272, 286 290 C 300 304, 310 320, 320 320 C 330 320, 340 304, 354 290 C 374 272, 388 254, 388 224 C 388 186, 368 158, 320 158 Z"/>
+    </g>
+    <!-- eyes + nose, filled -->
+    <g fill="currentColor">
+      <ellipse cx="293" cy="218" rx="15" ry="19" transform="rotate(18 293 218)"/>
+      <ellipse cx="347" cy="218" rx="15" ry="19" transform="rotate(-18 347 218)"/>
+      <path d="M320 250 c 11 0, 18 9, 18 18 c 0 10 -8 18 -18 24 c -10 -6 -18 -14 -18 -24 c 0 -9 7 -18 18 -18 Z"/>
+    </g>
+  </symbol>
+  <symbol id="horns" viewBox="0 0 240 90">
+    <g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round">
+      <path d="M120 60 C 92 36, 44 32, 14 46 C 2 51, 0 40, 6 30"/>
+      <path d="M120 60 C 148 36, 196 32, 226 46 C 238 51, 240 40, 234 30"/>
+    </g>
+    <circle cx="120" cy="64" r="13" fill="currentColor"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 100 100">
+    <path fill="currentColor" d="M50 3 L61 38 L98 38 L68 60 L79 96 L50 73 L21 96 L32 60 L2 38 L39 38 Z"/>
+  </symbol>
+</svg>
+
+<div class="deck" id="deck">
+
+<!-- ============================ SLIDE 1 — TITLE ============================ -->
+<section class="slide s-dark" data-bg="dark">
+  <div class="si"><div class="col title-wrap">
+    <svg class="lh-emblem" style="width:min(46vw,360px);height:auto" aria-label="Longhorn" title="Pet the longhorn — he won’t gore ya. Probably."><use href="#longhorn"/></svg>
+    <div class="kicker solo" style="margin-top:1.2rem">A Will Hamilton Production · Hook 'em 🤘</div>
+    <h1 class="title">The Ranch<br>Brain</h1>
+    <div class="title-sub">How Kevin Peel is fixin' to run all of <b style="color:#fff3df">Solid Rock Ranch</b> with a robot cowboy that never sleeps, never bitches, and never once pulled for OU</div>
+    <div class="proprietor">
+      <span class="stamp green">★ Solid Rock Ranch · Gatesville, TX ★</span>
+    </div>
+    <div class="brand-rope" style="margin-top:1.7rem">
+      <span>Built by <b>Will</b></span><span>·</span><span>For my brother <b>Kevin</b></span><span>·</span><span><b>Hook 'em</b> 🤘</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 2 — WHO'S THIS FOR ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Roll Call</div>
+    <h2 class="head">Howdy, Kevin.</h2>
+    <p class="lede wide big">Welcome to the new brains behind <strong>Solid Rock Ranch</strong>. You own more Longhorns than you own clean pairs of jeans. You can rope a calf, fix a fence, and read the sky — but ask you where last year's vet receipts are and you point at a glovebox like it's a filing system.</p>
+    <div class="cards c3">
+      <div class="card"><span class="ico">🤘</span><h4>Longhorn Royalty</h4><p>You bleed burnt orange and own the actual Longhorns to prove it — the kind in Austin AND the kind in your north pasture. Only thing thicker than your herd is your skull.</p></div>
+      <div class="card"><span class="ico">🎓</span><h4>My Brother</h4><p>We pledged together. I've seen things. You've seen things. We agreed never to speak of either. This deck honors that pact.</p></div>
+      <div class="card"><span class="ico">🧠</span><h4>Running on Vibes</h4><p>Right now your ranch's "operating system" is your memory, a wall calendar, and your wife reminding you. We're upgrading all three.</p></div>
+    </div>
+    <div class="note r"><span class="lbl">Will's note</span>I built one of these "second brains" for myself and it now runs my entire life while I nap. If a tool can organize <em>my</em> chaos, it can damn sure handle a man whose business plan is "big cow go moo." Hell, it's simple enough that even an OU grad could work it — long as somebody reads the buttons to him real slow.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 3 — LONGHORN COUNTRY (UT) ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col">
+    <div class="kicker" style="color:#5a2a00">Required Readin' · 🤘</div>
+    <h2 class="head" style="color:#fff6e9">This Is Longhorn Country</h2>
+    <h3 class="sub" style="color:#5a2a00">Both kinds. Get 'em straight.</h3>
+    <div class="cards c2">
+      <div class="card" style="background:rgba(40,18,0,.13);border-color:#5a2a00"><span class="ico">🐂</span><h4 style="color:#5a2a00">The Kind You Raise</h4><p style="color:#3a1c00">Real Texas Longhorns. Horns to the horizon, tough as caliche, worth a damn fortune. The finest animal the Good Lord ever drew up — and they're grazin' Solid Rock right now while OU fans figure out which end the hay goes in.</p></div>
+      <div class="card" style="background:rgba(40,18,0,.13);border-color:#5a2a00"><span class="ico">🤘</span><h4 style="color:#5a2a00">The Kind You Root For</h4><p style="color:#3a1c00">The University of Texas Longhorns. Same horns, same burnt orange, same God-given superiority. There's only ONE "University" in this state, Kevin — and it sure as hell ain't in College Station.</p></div>
+    </div>
+    <div class="note"><span class="lbl">House rules at Solid Rock</span>☠️ OU still sucks — that's not a chant, it's a peer-reviewed fact. 🌽 Norman, Oklahoma is just what happens when a man flat gives up on Texas. 🪚 And the Aggies wrote a whole fight song about sawin' our horns off, then spent a hundred years gettin' gored by 'em. "Saw Varsity's Horns Off"? Brother, y'all can't even saw lumber. Hook 'em. 🤘</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 3 — THE COLD TRUTH ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col center-wrap">
+    <div class="kicker solo">The Cold, Hard Cow Patty</div>
+    <h2 class="head center">Your Ranch Already<br>Has a Brain.</h2>
+    <p class="lede center wide big" style="margin:0 auto">It's just trapped inside <em class="hand">your</em> skull — and brother, that's a rough neighborhood. When you forget the calving date, the bank don't care. When the water tank runs dry, the cattle don't file a complaint. They just <strong>die</strong>.</p>
+    <div class="divider-wire" style="width:60%"></div>
+    <p class="big center" style="max-width:50ch;margin:0 auto">A <strong>Second Brain</strong> is a place to put everything <em class="hand">outside</em> your head — so the ranch keeps running even when you're three Shiners deep at the deer lease.</p>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 4 — MEET THE HAND ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col">
+    <div class="kicker">Your New Hire</div>
+    <h2 class="head">Meet The Hand</h2>
+    <h3 class="sub" style="color:#3a1c00">Works 24/7/365 for about the price of a steak dinner</h3>
+    <p class="lede wide" style="color:#3a1c00;max-width:56ch">Claude is an AI that reads, writes, remembers, and actually <em class="hand" style="color:#5a2a00">does the work</em>. Think of it as the best hand you ever hired — except it never sleeps, never calls in "sick" the morning after Fourth of July, and won't try to date your daughter.</p>
+    <div class="cards c4">
+      <div class="card" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><span class="ico">🧠</span><h4 style="color:#3a1c00">Never Forgets</h4><p style="color:#3a1c00">Every tag, every vet visit, every gate off its hinge. Branded in. Permanent.</p></div>
+      <div class="card" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><span class="ico">⚡</span><h4 style="color:#3a1c00">Does The Work</h4><p style="color:#3a1c00">Not just notes — it drafts the invoice, builds the spreadsheet, files the receipt, sends the email.</p></div>
+      <div class="card" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><span class="ico">🌙</span><h4 style="color:#3a1c00">Never Clocks Out</h4><p style="color:#3a1c00">Put it on a schedule. The 6 AM chores are done before your boots hit the floor.</p></div>
+      <div class="card" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><span class="ico">🤝</span><h4 style="color:#3a1c00">Actually Listens</h4><p style="color:#3a1c00">Talk to it like a person. No app to learn, no buttons. Just say what you need.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 5 — GLOVEBOX VS BRAIN ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col wide">
+    <div class="kicker">Before & After</div>
+    <h2 class="head">The Glovebox vs. The Brain</h2>
+    <div class="vs">
+      <div class="panel bad">
+        <h4>🚬 The Glovebox System <span style="opacity:.6;font-size:.8em">(a.k.a. right now)</span></h4>
+        <ul>
+          <li>Vet records: somewhere. The truck, maybe. Maybe the burn pile.</li>
+          <li>Calving dates: "I'll remember." <em>(Brother, you will not.)</em></li>
+          <li>Hay count: a guess wrapped in a prayer</li>
+          <li>That one good buyer's number: on a napkin, through the wash</li>
+          <li>Taxes: a shoebox you hand the CPA like a bag of evidence</li>
+        </ul>
+      </div>
+      <div class="divider">VS</div>
+      <div class="panel good">
+        <h4>🤘 The Ranch Brain</h4>
+        <ul>
+          <li>Every record in one place, pulled up in two seconds</li>
+          <li>Calving alerts <em>before</em> they drop, not after you find a dead one</li>
+          <li>Hay & feed tracked down to the bale</li>
+          <li>Every contact and every deal, logged forever</li>
+          <li>Taxes: one clean report. Your CPA weeps with joy.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note"><span class="lbl">Will's note</span>You've lost more money to "I forgot" than to any drought. This is the cheapest insurance policy you'll ever buy, and it don't even charge a deductible. Cheaper than a bowl ticket too — and unlike OU, it actually shows up in January.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 6 — ONE SOURCE OF TRUTH ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col">
+    <div class="kicker">Rule Number One</div>
+    <h2 class="head">One Brand Book<br>To Rule 'Em All</h2>
+    <p class="lede wide big">Will's whole empire rests on one idea: <strong>a single source of truth.</strong> One place where the real answer lives. Everything else is just a copy. On the ranch, we call that place the <em class="hand">Brand Book</em>.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">📖</span><span class="t"><b>One book, not ten.</b> If it ain't in the Brand Book, it didn't happen. No more "which notebook did I write that in?"</span></div>
+      <div class="row"><span class="e">🔒</span><span class="t"><b>Can't lose it.</b> Backed up automatic, off the property. Barn burns down — the Brand Book don't.</span></div>
+      <div class="row"><span class="e">⏪</span><span class="t"><b>Can't screw it up forever.</b> Every change is saved. Fat-finger something? Roll it back like it never happened.</span></div>
+    </div>
+    <div class="willbox"><span class="wi">🔥</span><div class="wt"><b>From Will's spread</b><br>Will runs his out of a "Git-backed vault" — fancy talk for a notebook that saves every version forever and lives safe in the cloud. He learned that the hard way after iCloud <em>ate his notes</em> and corrupted the whole thing. We'll set yours up right the first time, so you can skip the part where he cried.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 7 — THE 5 LEVELS OVERVIEW ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">The Ladder</div>
+    <h2 class="head">The 5 Levels of<br>a Ranch Brain</h2>
+    <h3 class="sub">From "shoebox of receipts" to "it runs the ranch while you nap"</h3>
+    <p class="lede wide">This is the exact framework Will used to grade his own setup — off some nerd named Nate Herk on YouTube. Will watches videos about note-taking <em>for fun</em>, which tells you everything you need to know about Will. Five rungs:</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="body"><h4>Pens & Pastures</h4><p>A place for everything. Folders, basically. Good fences.</p></div></div>
+      <div class="step"><div class="n">2</div><div class="body"><h4>The Brand Book</h4><p>Write down how the ranch actually runs, so the hand knows it too.</p></div></div>
+      <div class="step"><div class="n">3</div><div class="body"><h4>The Cow Dog</h4><p>It fetches the right answer by scent — by meaning — not just exact words.</p></div></div>
+      <div class="step"><div class="n">4</div><div class="body"><h4>The Brand Registry</h4><p>Everything connected: this calf, that bull, this pasture, that buyer.</p></div></div>
+      <div class="step"><div class="n">5</div><div class="body"><h4>The Autonomous Hand</h4><p>It just... does the chores. No askin'. You nap. It works.</p></div></div>
+    </div>
+    <div class="note r"><span class="lbl">Where we start you</span>Saturday we climb rungs 1 and 2 and leave you the ladder for the rest. That alone puts you ahead of 95% of ranchers — who are stuck at Level 0: "it's all in my head, and my head hurts."</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 8 — LEVEL 1 ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Level One</div>
+    <h2 class="head">Pens & Pastures</h2>
+    <h3 class="sub">A place for everything, everything in its place</h3>
+    <p class="lede wide">You don't run the bulls in with the heifers — well, not <em>on purpose</em>. Same with your records. Level 1 is just good fences: a separate pen for each part of the operation.</p>
+    <div class="tree">
+<span class="f">🐂 Ranch-Brain/</span>
+   ├─ <span class="f">Herd/</span>            <span class="c"># every head, every tag, every bloodline</span>
+   ├─ <span class="f">Feed-and-Pasture/</span> <span class="c"># hay, feed, water, grazing rotation</span>
+   ├─ <span class="f">Money/</span>           <span class="c"># sales, receipts, invoices, taxes</span>
+   ├─ <span class="f">Land-and-Iron/</span>   <span class="c"># equipment, fences, gates, leases</span>
+   └─ <span class="f">Brand-Book.md</span>    <span class="c"># the rules of YOUR ranch</span>
+    </div>
+    <div class="willbox"><span class="wi">🗂️</span><div class="wt"><b>From Will's spread</b><br>Will keeps ~60 of these "pastures" — one for every project in his life. Level 1 is the rung everybody skips and everybody regrets. Build the fences first, Kevin.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 9 — LEVEL 2 ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col">
+    <div class="kicker">Level Two</div>
+    <h2 class="head">The Brand Book</h2>
+    <h3 class="sub">Get it out of your head and onto the page</h3>
+    <p class="lede wide">Here's where the magic starts. You teach the brain how <em class="hand">your</em> ranch runs: your vaccination windows, your hay supplier, which pasture floods, which gate's a sumbitch when it's cold. Once it's written down, it belongs to the hand forever.</p>
+    <div class="cards c3">
+      <div class="card"><span class="ico">📋</span><h4>Your Playbook</h4><p>How you do things. Vaccination windows, weaning weights, breeding rotations, the works.</p></div>
+      <div class="card"><span class="ico">🧾</span><h4>Your Rolodex</h4><p>Vet, brand inspector, hay guy, and the one buyer who actually pays on time.</p></div>
+      <div class="card"><span class="ico">🗺️</span><h4>Your Land</h4><p>Which pasture floods, which tank leaks, and exactly where the rattlers den up.</p></div>
+    </div>
+    <div class="willbox"><span class="wi">📖</span><div class="wt"><b>From Will's spread</b><br>Will's Brand Book is world-class for his work — he just admits it's thin everywhere else. You're gonna out-document him on cattle by Saturday night. Try not to let it go to that thick skull of yours.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 10 — LEVEL 3 ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">Level Three</div>
+    <h2 class="head">The Cow Dog</h2>
+    <h3 class="sub">Fetches by scent, not just by name</h3>
+    <p class="lede wide">A regular search needs the exact word. A good cow dog don't — describe the cow and he finds her. Level 3 lets the brain dig up "that lame brindle heifer from the north pasture last spring" without you rememberin' a single tag number.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">🔎</span><span class="t"><b>Dumb search:</b> type "tag 447," get tag 447. Forget the number? You're sunk.</span></div>
+      <div class="row"><span class="e">🐕</span><span class="t"><b>The Cow Dog:</b> "the brindle that calved early and caught pinkeye" → finds her anyway.</span></div>
+      <div class="row"><span class="e">🧠</span><span class="t">It searches by <b>meaning</b> — like a hand who's been on the place twenty years and remembers every cow's business.</span></div>
+    </div>
+    <div class="note"><span class="lbl">Will's confession</span>This is the rung where Will's own brain has a hole. He calls himself a "barbell" — a monster at the top and bottom, soft and mushy in the middle. We'll leave you the ladder up. Don't gloat. He still files his taxes faster than you.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 11 — LEVEL 4 ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Level Four</div>
+    <h2 class="head">The Brand Registry</h2>
+    <h3 class="sub">Everything's kin to everything else</h3>
+    <p class="lede wide">A real brand registry knows that <em>this</em> calf came from <em>that</em> cow, sired by <em>that</em> bull, born in <em>that</em> pasture, sold to <em>that</em> buyer. Level 4 wires every record together so one question pulls the whole family tree.</p>
+    <div class="tree" style="font-size:clamp(13px,1.7vw,18px)">
+🐄 <span class="f">Bessie</span> ──sired by──▶ 🐂 <span class="f">Diablo</span>
+   └─ dropped ──▶ 🐃 <span class="f">Calf #447</span>
+        ├─ born ──▶ 🌾 <span class="f">North 40</span>
+        └─ sold ──▶ 💵 <span class="f">Hutchins Cattle Co.</span>
+    </div>
+    <p class="big" style="margin-top:1.2rem">Ask <em class="hand" style="color:var(--rust)">"show me everything out of Diablo's bloodline"</em> and it lays out the whole dynasty — sales, weights, problems, profit.</p>
+    <div class="willbox"><span class="wi">🕸️</span><div class="wt"><b>From Will's spread</b><br>Will links these by hand today — little threads between notes. The dream is the brain drawing the whole web itself. You'll grow into this rung as the herd data stacks up.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 12 — LEVEL 5 ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col">
+    <div class="kicker">Level Five · The Promised Land</div>
+    <h2 class="head">The Autonomous Hand</h2>
+    <h3 class="sub" style="color:#3a1c00">It does the chores before you ask</h3>
+    <p class="lede wide" style="color:#3a1c00;max-width:58ch">Top of the ladder: the brain quits waiting on you. It checks the calendar, sees three cows are due to calve, texts you the watch list, flags the tank that's been dropping an inch a day, and drafts the feed order — all before you've found your other boot.</p>
+    <div class="metrics">
+      <div class="metric" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><div class="num" style="color:#5a2a00">9</div><div class="lab" style="color:#3a1c00">jobs Will's brain runs daily, untouched</div></div>
+      <div class="metric" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><div class="num" style="color:#5a2a00">6 AM</div><div class="lab" style="color:#3a1c00">when his briefing's already waitin'</div></div>
+      <div class="metric" style="background:rgba(40,18,0,.14);border-color:rgba(60,28,0,.4)"><div class="num" style="color:#5a2a00">0</div><div class="lab" style="color:#3a1c00">paperwork he files by hand now</div></div>
+    </div>
+    <div class="willbox" style="background:rgba(40,18,0,.12);border-color:#5a2a00"><span class="wi">🤖</span><div class="wt" style="color:#3a1c00"><b style="color:#5a2a00">From Will's spread</b><br>Will already lives here for automation. His brain literally wakes up before he does, does its chores, and leaves him a note on the counter. That's the goal for your ranch — cattle don't take days off, so your hand shouldn't either.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 13 — THE BARBELL ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col narrow center-wrap">
+    <div class="kicker solo">Real Talk Around the Fire</div>
+    <div class="quote">
+      <p>You're running a Level-5 automation engine on a Level-2 knowledge base.</p>
+      <div class="cite">— what the robot told Will about his own system, to his face</div>
+    </div>
+    <p class="lede center wide" style="margin:1.4rem auto 0">Even the nerd who built all this has a lopsided brain. The lesson for you, Kevin: start clean, build the boring middle as you go, and you'll pass him. <em class="hand">Do not tell him I said that.</em></p>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 14 — BUNKHOUSE RULES ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">Under The Hood</div>
+    <h2 class="head">The Bunkhouse Rules</h2>
+    <h3 class="sub">You're still the boss. The hand just follows orders.</h3>
+    <p class="lede wide">Will writes his hand a rulebook — he calls 'em the house rules. It's where you lay down how things get done: <em>"always ask before you spend a dime," "never touch the personal folder," "log every job."</em> The hand reads it every single time and falls in line. No backtalk.</p>
+    <div class="steps">
+      <div class="step"><div class="n">🗣️</div><div class="body"><h4>It tells you the plan first</h4><p>"Here's what I'm fixin' to do, boss…" — laid out before it lifts a finger.</p></div></div>
+      <div class="step"><div class="n">🤠</div><div class="body"><h4>You give the nod</h4><p>Say "go" and it goes. Say "whoa" and it stops cold. You hold the reins.</p></div></div>
+      <div class="step"><div class="n">✅</div><div class="body"><h4>Then it moves — and writes it down</h4><p>Does the job, checks its own work, logs it in the journal. Done and dusted.</p></div></div>
+    </div>
+    <div class="willbox"><span class="wi">🛑</span><div class="wt"><b>From Will's spread — "Don't spook the herd"</b><br>Will's #1 rule is <em>propose → wait for the go → execute → verify → log.</em> Means the robot never goes rogue and rebrands your whole herd at 3 AM. Reins stay in your hands the whole ride.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 15 — BRANDING IRON / MEMORY ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Under The Hood</div>
+    <h2 class="head">The Branding Iron</h2>
+    <h3 class="sub">Every fact gets burned in — permanent</h3>
+    <p class="lede wide">Tell the hand something true — <em>"Bessie's a kicker," "the south gate sticks in the cold," "Hutchins pays net-30"</em> — and it brands it into memory. Next week, next year, it still knows. Hell, you'll forget your own anniversary before this thing forgets a vaccination date.</p>
+    <div class="cards c3">
+      <div class="card"><span class="ico">🔥</span><h4>Burned In</h4><p>Facts saved automatically as you talk. You don't file 'em — it does.</p></div>
+      <div class="card"><span class="ico">📌</span><h4>Pinned vs. Passing</h4><p>The big brands stay up top; the small stuff fades so the book stays clean.</p></div>
+      <div class="card"><span class="ico">🧹</span><h4>Tidy-Up</h4><p>It quietly merges duplicates, so you never get "Bessie" and "bessy" fighting.</p></div>
+    </div>
+    <div class="willbox"><span class="wi">📱</span><div class="wt"><b>From Will's spread</b><br>Will's memory auto-captures facts in the background with a cheap, fast model and runs a nightly "tidy up." He even built one for his kid's iPad that remembers the boy likes riddles and Grand Theft Auto. If it can wrangle a 9-year-old, your herd's no sweat.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 16 — RANCH JOURNAL / HANDOFFS ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col">
+    <div class="kicker">Under The Hood</div>
+    <h2 class="head">The Ranch Journal</h2>
+    <h3 class="sub">Every chore logged. Every shift handed off clean.</h3>
+    <p class="lede wide">Every good outfit keeps a journal — what got done, what's still open, what the next hand needs to know. Will's brain does it automatic: every job lands in the log, and when work runs across a few days, it leaves a "handoff" note so nothing slips through the cracks between shifts.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">📓</span><span class="t"><b>The Journal:</b> every action, dated and saved. No more "wait — did we worm the calves or not?"</span></div>
+      <div class="row"><span class="e">🤝</span><span class="t"><b>The Handoff:</b> leaves the next shift a note — here's where I'm at, here's what's next.</span></div>
+      <div class="row"><span class="e">🔁</span><span class="t"><b>Never drops the ball:</b> you, your wife, your hired hand, and the robot all readin' off the same page.</span></div>
+    </div>
+    <div class="willbox"><span class="wi">📓</span><div class="wt"><b>From Will's spread</b><br>Will logs every job to a journal file and registers multi-day work in a handoffs file, so a fresh start never loses the thread. On a ranch that's the difference between "I <em>think</em> we vaccinated" and "vaccinated Tuesday, here's the batch number."</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 17 — JUST TALK TO IT ============================ -->
+<section class="slide s-dark" data-bg="dark">
+  <div class="si"><div class="col">
+    <div class="kicker">Show Me</div>
+    <h2 class="head">Just Talk To It</h2>
+    <h3 class="sub">No app. No buttons. No callin' your nephew for tech support.</h3>
+    <p class="lede wide">Here's the part that breaks ranchers' brains: there's nothin' to "learn." You talk, it works. Real stuff you'll be sayin' Saturday afternoon:</p>
+    <div class="code">
+      <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>the ranch brain</span></div>
+<pre><span class="you">You ▸</span> Log that I sold 4 steers to Hutchins for $1,150 a head today.
+<span class="hand">Hand ▸</span> Done — logged to Money/sales. That's $4,600. Want the invoice drafted?
+
+<span class="you">You ▸</span> Which cows are due to calve in the next 30 days?
+<span class="hand">Hand ▸</span> Three: #212 (~Jul 2), #338 (~Jul 14), Bessie (~Jul 19). Added to your watch list.
+
+<span class="you">You ▸</span> Order hay before we drop under 40 bales, and holler at me.
+<span class="hand">Hand ▸</span> Standing order set. I'll ping your hay guy and text you the second we hit 40.</pre>
+    </div>
+    <div class="note"><span class="lbl">That's the whole learning curve</span>If you can send a text, you can run this. And brother, you text <em>plenty</em> — mostly memes you stole off me and never credited.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 18 — SECTION: FOUR CORNERS ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col center-wrap">
+    <svg class="lh-emblem" style="width:min(28vw,220px);height:auto;color:#3a1c00" aria-hidden="true"><use href="#longhorn"/></svg>
+    <div class="kicker solo" style="color:#5a2a00;margin-top:1rem">The Meat & Potatoes</div>
+    <h2 class="head center" style="color:#fff6e9">The Four Corners<br>of the Ranch</h2>
+    <p class="lede center" style="color:#3a1c00;max-width:46ch;margin:0 auto">Four pens. We fill 'em first because they're where your money lives and your headaches breed.</p>
+    <div class="pills" style="justify-content:center">
+      <span class="pill" style="background:rgba(40,18,0,.14);border-color:#5a2a00;color:#3a1c00">🐂 The Herd</span>
+      <span class="pill" style="background:rgba(40,18,0,.14);border-color:#5a2a00;color:#3a1c00">🌾 Feed & Pasture</span>
+      <span class="pill" style="background:rgba(40,18,0,.14);border-color:#5a2a00;color:#3a1c00">💵 Money & Sales</span>
+      <span class="pill" style="background:rgba(40,18,0,.14);border-color:#5a2a00;color:#3a1c00">🚜 Land & Iron</span>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 19 — CORNER 1: THE HERD ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Corner One · 🐂</div>
+    <h2 class="head">The Herd</h2>
+    <h3 class="sub">Every head, every tag, every bloodline</h3>
+    <p class="lede wide">The big one — your Longhorns are the whole point. The brain keeps a card on every animal: tag, birthday, momma, daddy, weights, shots, breeding, and temperament <em>(read: which ones'll stomp you flat the second you turn your back).</em></p>
+    <div class="iconlist">
+      <div class="row"><span class="e">🏷️</span><span class="t"><b>Tags & IDs</b> — every animal, registration numbers, who's who, who's whose.</span></div>
+      <div class="row"><span class="e">🩺</span><span class="t"><b>Health</b> — vaccinations, vet visits, treatments, and exactly what's due when.</span></div>
+      <div class="row"><span class="e">🐄</span><span class="t"><b>Breeding & calving</b> — who's bred, who's due, calving dates, weaning weights.</span></div>
+      <div class="row"><span class="e">📈</span><span class="t"><b>Performance</b> — weights over time, what each head's worth, and who to cull.</span></div>
+    </div>
+    <div class="willbox"><span class="wi">🤘</span><div class="wt"><b>Try it Saturday</b><br>"Pull up every cow over 8 years old that hasn't calved this season." → instant cull list. Your Longhorns already have cleaner lineage paperwork than our whole pledge class — and unlike the ones in Austin, yours have never once lost to OU. Let's keep that record spotless.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 20 — CORNER 2: FEED & PASTURE ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col">
+    <div class="kicker">Corner Two · 🌾</div>
+    <h2 class="head">Feed, Hay & Pasture</h2>
+    <h3 class="sub">Never run dry, never overgraze, never guess</h3>
+    <p class="lede wide">Cattle eat whether you tracked it or not. The brain watches your hay count, your feed orders, your grazing rotation, and your water — and it hollers <em>before</em> you're caught short in the dead of February.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">🌾</span><span class="t"><b>Hay & feed inventory</b> — bales on hand, how fast you're burning 'em, when to reorder.</span></div>
+      <div class="row"><span class="e">🔁</span><span class="t"><b>Pasture rotation</b> — which pasture's resting, which is ready, when to move 'em.</span></div>
+      <div class="row"><span class="e">💧</span><span class="t"><b>Water</b> — tank levels, which one leaks, when the well was last serviced.</span></div>
+      <div class="row"><span class="e">📅</span><span class="t"><b>Winter math</b> — so you ain't buyin' hay at gouge prices mid-drought like last time.</span></div>
+    </div>
+    <div class="note"><span class="lbl">Pays for itself</span>"How many bales we got, and how long will they feed 60 head?" → real math, not a gut guess. You've bought panic-hay at double price more than once, Kevin. This pen alone covers the whole system.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 21 — CORNER 3: MONEY & SALES ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Corner Three · 💵</div>
+    <h2 class="head">Money & Sales</h2>
+    <h3 class="sub">Know what every head actually costs you</h3>
+    <p class="lede wide">Here's where most ranches lie to themselves. The brain logs every sale, every receipt, every vendor bill — so at year-end you hand your CPA a clean report instead of a shoebox and a heartfelt apology.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">🧾</span><span class="t"><b>Sales & auctions</b> — what sold, to who, for how much, and whether they actually paid.</span></div>
+      <div class="row"><span class="e">💳</span><span class="t"><b>Expenses</b> — feed, fuel, vet, repairs — captured straight off the receipts.</span></div>
+      <div class="row"><span class="e">📊</span><span class="t"><b>Profit per head</b> — what you actually made, not what you tell the boys at the feed store.</span></div>
+      <div class="row"><span class="e">🧮</span><span class="t"><b>Taxes</b> — Schedule F-ready, deductions tracked, zero April panic.</span></div>
+    </div>
+    <div class="willbox"><span class="wi">📸</span><div class="wt"><b>From Will's spread</b><br>Will's brain reads receipts and files them into the ledger by itself — snap a photo of the feed-store ticket, it logs "$312 → feed." Imagine never sorting a shoebox again. I know. Take a breath.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 22 — CORNER 4: LAND & IRON ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">Corner Four · 🚜</div>
+    <h2 class="head">Land & Iron</h2>
+    <h3 class="sub">Tractors, fences, gates, leases — the bones of the place</h3>
+    <p class="lede wide">The stuff that breaks at the worst possible time. Out here on FM 182 in Coryell County, that's a mess of cedar to clear, limestone to dodge, and Leon River bottom to keep fenced. The brain tracks maintenance, fence lines, gate repairs, and your leases — so the baler's serviced <em>before</em> hay season, not smoking in the field during it.</p>
+    <div class="iconlist">
+      <div class="row"><span class="e">🚜</span><span class="t"><b>Equipment</b> — service schedules, repair history, parts, warranties.</span></div>
+      <div class="row"><span class="e">🤠</span><span class="t"><b>Fences & gates</b> — what's down, what's patched, what's next on the list.</span></div>
+      <div class="row"><span class="e">🦌</span><span class="t"><b>Leases</b> — hunting and grazing leases, who owes you, and renewal dates.</span></div>
+      <div class="row"><span class="e">🗺️</span><span class="t"><b>The land</b> — every acre of Solid Rock, easements, water rights, and that Gatesville survey you can never find.</span></div>
+    </div>
+    <div class="note r"><span class="lbl">It won't fix the baler</span>"When'd I last service the baler, and what'd it run me?" → full history, instant. Your baler's died at the worst moment three years running. The brain can't turn a wrench — but it'll nag you to, which is more than your memory's ever done.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 23 — SECTION: CHORE WHEEL ============================ -->
+<section class="slide s-dark" data-bg="dark">
+  <div class="si"><div class="col center-wrap">
+    <div style="font-size:clamp(60px,11vw,120px);line-height:1">🌀</div>
+    <div class="kicker solo">Set It & Forget It</div>
+    <h2 class="head center">The Chore Wheel</h2>
+    <p class="lede center wide" style="margin:0 auto">Chores that do themselves — rain, shine, hangover, or hunting season. Will runs <strong>nine</strong> of these. Here's the three that'll change your life first.</p>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 24 — SUNRISE SADDLE-UP ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">Chore #1 · ☕</div>
+    <h2 class="head">The Sunrise Saddle-Up</h2>
+    <h3 class="sub">Your morning briefing, on the counter before the coffee's done</h3>
+    <p class="lede wide">Every morning at six, before your boots hit the floor, the brain's already made its rounds. One page waitin' for you: who's calving, what's runnin' low, what's due, what the market's doing, and what's fixin' to catch fire.</p>
+    <div class="code">
+      <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>6:00 AM · sunrise saddle-up</span></div>
+<pre><span class="hand">🌅 MORNIN', KEVIN — Wednesday, June 24</span>
+ 🐄 Calving watch: <span class="you">#338 due in ~5 days</span> — keep her close
+ 💧 North tank down 6" — go eyeball that float valve
+ 🌾 Hay at <span class="you">38 bales</span> (under your 40 line) — want me to order?
+ 💵 Hutchins still owes <span class="you">$4,600</span> (net-30, due Friday)
+ 🌡️ Gatesville: <span class="you">101°</span> today — move the pairs to shade
+ 🤘 P.S. your pasture Longhorns remain undefeated vs. Oklahoma. Keep it that way.</pre>
+    </div>
+    <div class="willbox"><span class="wi">☀️</span><div class="wt"><b>From Will's spread</b><br>Will's briefing lands 6 AM weekdays, with a Friday recap to close the week. He hasn't started a morning blind in months. Coffee tastes a sight better when somebody already did the worryin' for you.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 25 — THE FENCE WALK (THE LINT) ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">Chore #2 · 🤠 · The Secret Weapon</div>
+    <h2 class="head">The Fence Walk</h2>
+    <h3 class="sub">Every few days it walks the line and finds what's broke</h3>
+    <p class="lede wide">This is the one Will swears by. Every couple days the brain walks your whole operation like a hand checkin' fence — huntin' for gaps. A tag with no birthday. A vaccination that lapsed. A bill goin' gray with age. It finds the holes, flags 'em, and tells you exactly how long they've been open.</p>
+    <div class="code">
+      <div class="bar"><i class="r"></i><i class="y"></i><i class="g"></i><span>fence walk · 3 gaps found</span></div>
+<pre><span class="hand">🤠 FENCE WALK — walked the whole line, found 3 gaps:</span>
+ ⚠️  Calf #451 logged with <span class="you">no momma</span>        (open 4 days)
+ ⚠️  Brucellosis vax <span class="you">lapsed on 6 head</span>      (open 12 days)
+ 🔴  Diesel invoice <span class="you">still unpaid</span>          (open 29 days) ← gettin' old, boss</pre>
+    </div>
+    <div class="willbox"><span class="wi">🔧</span><div class="wt"><b>From Will's spread — the "lint"</b><br>Will's version runs every 3 days and once flagged a problem he'd ignored for <em>29 days straight</em> — which is precisely how long it'll keep politely shaming you 'til you fix it. A ranch is just a thousand small things rotting quiet. This walks the fence so you don't lose a calf through a gap you never knew was there.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 26 — MUCK OUT THE CHUTE ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col">
+    <div class="kicker">Chore #3 · 🧹 + the rest of the wheel</div>
+    <h2 class="head">Muck Out The Chute</h2>
+    <h3 class="sub">Email, texts, vendor stuff — cleared daily so it don't pile up and stink</h3>
+    <p class="lede wide">Same as a stall: let it pile and it reeks. Every day the brain mucks the chute — sorts your email and messages, flags what actually needs you, drafts replies to the rest, and shovels the junk straight out.</p>
+    <div class="cards c4">
+      <div class="card"><span class="ico">📅</span><h4>Friday Recap</h4><p>The whole week, boiled down to one page.</p></div>
+      <div class="card"><span class="ico">📥</span><h4>Sunday Setup</h4><p>Next week teed up before Monday ambushes you.</p></div>
+      <div class="card"><span class="ico">💾</span><h4>Backup Check</h4><p>Makes sure the Brand Book's safe and sound.</p></div>
+      <div class="card"><span class="ico">🗓️</span><h4>Reminders</h4><p>Auctions, lease renewals, vaccination windows.</p></div>
+    </div>
+    <div class="note"><span class="lbl">Get greedy</span>Will runs nine of these total. You'll start with two or three and bolt on more as you get hooked. And brother — you will get hooked.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 27 — OBJECTIONS ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col">
+    <div class="kicker" style="color:#5a2a00">Yeah, Yeah — I Hear You</div>
+    <h2 class="head" style="color:#fff6e9">Quit Your Bellyachin'</h2>
+    <p class="lede wide" style="color:#3a1c00;max-width:58ch">I already know what you're gonna say, because I've known you twenty years. Here's me headin' it off at the pass:</p>
+    <div class="vs" style="grid-template-columns:1fr;gap:12px">
+      <div class="panel" style="background:rgba(40,18,0,.13);border-color:#5a2a00">
+        <h4 style="color:#5a2a00">🙄 "I ain't a computer guy."</h4>
+        <p style="color:#3a1c00">You operate a $90,000 tractor with a touchscreen and a baler that talks to your phone. You're a computer guy in denial. You <em>talk</em> to this thing — that's it. And if an Aggie can run a feed store with both hands, you can damn sure run this.</p>
+      </div>
+      <div class="panel" style="background:rgba(40,18,0,.13);border-color:#5a2a00">
+        <h4 style="color:#5a2a00">📶 "My internet out here's garbage."</h4>
+        <p style="color:#3a1c00">Set-up needs a connection; day-to-day mostly doesn't. And we can run the heavy stuff right on your computer so it works when the WiFi's sulking. Will planned for exactly this.</p>
+      </div>
+      <div class="panel" style="background:rgba(40,18,0,.13);border-color:#5a2a00">
+        <h4 style="color:#5a2a00">🔒 "Is my stuff safe?"</h4>
+        <p style="color:#3a1c00">Your records live in <em>your</em> Brand Book, backed up where you control it. It's a damn sight safer than a glovebox and a memory pickled in Shiner.</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 28 — SECTION: SETUP DAY ============================ -->
+<section class="slide s-dark" data-bg="dark">
+  <div class="si"><div class="col center-wrap">
+    <div style="font-size:clamp(58px,11vw,116px);line-height:1">🐎</div>
+    <div class="kicker solo">When I Come Over</div>
+    <h2 class="head center">Setup Day</h2>
+    <p class="lede center wide" style="margin:0 auto">One Saturday. A six-pack. A brand-new brain for the whole spread. Here's exactly how we do it — and yes, I'm bringing my own boots, you never have spares that fit.</p>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 29 — THE SETUP STEP BY STEP ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col">
+    <div class="kicker">The Plan</div>
+    <h2 class="head">How We Build It</h2>
+    <h3 class="sub">One Saturday · six steps · done by supper</h3>
+    <div class="timeline">
+      <div class="line"></div>
+      <div class="ev"><div class="dot"></div><h4>9:00 — Hire the Hand</h4><p>Install Claude on your computer. Ten minutes, and the hand reports for duty.</p></div>
+      <div class="ev"><div class="dot"></div><h4>9:30 — Build the Pens</h4><p>Set up your folders: Herd, Feed, Money, Land. Good fences before anything else.</p></div>
+      <div class="ev"><div class="dot"></div><h4>10:30 — Bring in the Specialists</h4><p>Connect your email, calendar, photos, and cloud so the hand can actually reach your stuff.</p></div>
+      <div class="ev"><div class="dot"></div><h4>11:30 — Write the Bunkhouse Rules</h4><p>Teach it how your ranch runs and how to behave. The Brand Book is born.</p></div>
+      <div class="ev"><div class="dot"></div><h4>1:00 — Feed It the Herd <span style="opacity:.6;font-weight:400">(after lunch)</span></h4><p>Dump in your records — tags, vet history, sales. It sorts the whole pile while we eat.</p></div>
+      <div class="ev"><div class="dot"></div><h4>3:00 — Wind the Chore Wheel</h4><p>Set the Sunrise Saddle-Up and the Fence Walk. Flip it on. It's alive.</p></div>
+    </div>
+    <p class="big" style="margin-top:1.3rem;text-align:center"><strong>By the time the steaks hit the grill, your ranch has a brain.</strong></p>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 30 — WHAT TO HAVE READY ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col">
+    <div class="kicker">Before I Show Up</div>
+    <h2 class="head">Have This Ready</h2>
+    <h3 class="sub">So we ain't huntin' for passwords all afternoon</h3>
+    <div class="iconlist">
+      <div class="row"><span class="e">💻</span><span class="t"><b>A computer.</b> A Mac's ideal — it's what Will runs and it does the fancy stuff best. Charged and updated.</span></div>
+      <div class="row"><span class="e">🔑</span><span class="t"><b>Your logins.</b> Email, your cloud (where photos/files live), and accounting if you want money tracked.</span></div>
+      <div class="row"><span class="e">📦</span><span class="t"><b>Your records.</b> The glovebox, the shoebox, the drawer of doom. All of it. Bring the mess.</span></div>
+      <div class="row"><span class="e">📇</span><span class="t"><b>Your contacts.</b> Vet, hay guy, brand inspector, the buyers — names and numbers.</span></div>
+      <div class="row"><span class="e">🍺</span><span class="t"><b>A cold one for me.</b> Setup's thirsty work. This one's non-negotiable and you know it.</span></div>
+    </div>
+    <div class="note r"><span class="lbl">Do NOT organize it first</span>Bring me the chaos exactly as-is. Sortin' the pile is literally the robot's favorite chore — you'd just slow it down and mislabel half of it anyway.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 31 — LESSONS FROM WILL'S WRECKS ============================ -->
+<section class="slide s-bone" data-bg="bone">
+  <div class="si"><div class="col wide">
+    <div class="kicker">Learned The Hard Way</div>
+    <h2 class="head">Lessons From Will's Wrecks</h2>
+    <h3 class="sub">I made the mistakes so you don't have to — you're welcome</h3>
+    <div class="cards c2">
+      <div class="card"><span class="ico">🪣</span><h4>"Don't keep your only ledger in a leaky saddlebag"</h4><p>Will trusted one cloud to hold his whole brain. It corrupted the lot. Now it's backed up proper, two places. <b>One copy is no copy.</b></p></div>
+      <div class="card"><span class="ico">🔥</span><h4>"Don't brand your gear with another man's name"</h4><p>Will hard-wired his old computer's name into 233 files. Switched machines and the whole rig seized. <b>Build it so it travels.</b></p></div>
+      <div class="card"><span class="ico">🚪</span><h4>"One hand on the gate"</h4><p>Run the same brain off two computers at once and they fight like two bulls in a chute. <b>One boss machine at a time.</b></p></div>
+      <div class="card"><span class="ico">🤠</span><h4>"Walk the fence often"</h4><p>The Fence Walk exists 'cause small problems rot quiet. <b>Check often, fix small, never lose a calf to a gap.</b></p></div>
+    </div>
+    <div class="note"><span class="lbl">The short version</span>Back it up, keep it portable, one boss at a time, walk the fence. Four rules. Even you can hold four things in your head — barely.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 32 — GARBAGE IN GARBAGE OUT ============================ -->
+<section class="slide s-leather" data-bg="leather">
+  <div class="si"><div class="col narrow center-wrap">
+    <div class="kicker solo">The One Catch</div>
+    <h2 class="head center">Feed It Good,<br>It Works Good</h2>
+    <div class="quote">
+      <p>Feed it good hay, you get good beef. Feed it nothin', you get nothin'.</p>
+      <div class="cite">— the only rule that can sink this whole ship</div>
+    </div>
+    <p class="lede center wide" style="margin:1.2rem auto 0">The only way to screw this up is to not feed it. It can't track a sale you never logged or a cow you never mentioned. Five honest minutes a day and it pays you back a hundredfold. Skip it, and it's an expensive paperweight — like that ab roller in your garage.</p>
+    <div class="note"><span class="lbl">Five minutes, Kevin</span>That's less time than you spend deciding which of your eleven identical caps to wear.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 33 — THE VISION ============================ -->
+<section class="slide s-orange" data-bg="orange">
+  <div class="si"><div class="col">
+    <div class="kicker" style="color:#5a2a00">Six Months From Now</div>
+    <h2 class="head" style="color:#fff6e9">Picture It</h2>
+    <h3 class="sub" style="color:#5a2a00">This is your ranch by Christmas</h3>
+    <div class="iconlist">
+      <div class="row"><span class="e">☕</span><span class="t" style="color:#3a1c00">You wake up. The day's brief is already on the counter — calvings, water, weather, money. You just <b style="color:#5a2a00">read</b> it.</span></div>
+      <div class="row"><span class="e">📱</span><span class="t" style="color:#3a1c00">A buyer texts "got any steers?" You ask the brain — <b style="color:#5a2a00">four seconds</b> later you've got weights and a price.</span></div>
+      <div class="row"><span class="e">🧾</span><span class="t" style="color:#3a1c00">Tax season comes and goes in an afternoon. Your CPA asks what in the hell got into you — tell him you finally started thinkin' like a Longhorn instead of an Aggie.</span></div>
+      <div class="row"><span class="e">🐄</span><span class="t" style="color:#3a1c00">You catch a sick calf early because the Fence Walk spotted the pattern before your eyes would've.</span></div>
+      <div class="row"><span class="e">😴</span><span class="t" style="color:#3a1c00">You take an actual weekend. The ranch keeps its own books while you're gone.</span></div>
+    </div>
+    <div class="willbox" style="background:rgba(40,18,0,.12);border-color:#5a2a00"><span class="wi">🤘</span><div class="wt" style="color:#3a1c00"><b style="color:#5a2a00">This ain't a someday fantasy</b><br>It's Tuesday at Will's place right now — minus the cattle and the good looks. We're just bolting his engine onto your ranch.</div></div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 34 — WHY I'M DOIN' THIS ============================ -->
+<section class="slide s-night" data-bg="night">
+  <div class="si"><div class="col narrow center-wrap">
+    <div class="kicker solo">From Me To You</div>
+    <h2 class="head center">Why I'm Doin' This</h2>
+    <h3 class="sub" style="text-align:center">(don't make it weird)</h3>
+    <p class="lede center wide" style="margin:0 auto">Straight, for one slide: you work harder than any man I know and you've got too little to show for the hours you bleed out on paperwork and forgettin'. I built this thing, and it handed me my time back. I want that for you. You're my brother — and watchin' you run a great ranch on a busted system has been genuinely painful to witness.</p>
+    <div class="note"><span class="lbl">Okay, that's enough sincerity</span>Also, once the ranch finally turns a real profit, you can pay back that $40 from the 2019 Red River game. <em>With interest.</em> I haven't forgotten — and now the Fence Walk won't let me.</div>
+  </div></div>
+</section>
+
+<!-- ============================ SLIDE 35 — FINALE ============================ -->
+<section class="slide s-dark" data-bg="dark">
+  <div class="si"><div class="col title-wrap">
+    <svg class="lh-emblem" style="width:min(40vw,320px);height:auto" aria-hidden="true"><use href="#longhorn"/></svg>
+    <div class="kicker solo" style="margin-top:1rem">End of the Trail</div>
+    <h1 class="title" style="font-size:clamp(40px,8.5vw,118px)">Now Quit Readin'<br>& Let's Build It</h1>
+    <div class="title-sub">The cattle are waitin', the beer's gettin' warm, and Solid Rock Ranch just filed its last glovebox receipt.</div>
+    <div class="proprietor"><span class="stamp green">★ Hook 'em, brother ★</span></div>
+    <div class="fineprint center" style="max-width:60ch">Built with love and zero mercy by <strong>Will Hamilton</strong> · For <strong>Kevin Peel</strong> &amp; <strong>Solid Rock Ranch</strong>, Gatesville, TX · Modeled on Will's own Second Brain · Beat OU. Beat A&amp;M. 🤘 Hook 'em Forever 🤘</div>
+    <div class="brand-rope" style="margin-top:1.3rem"><span>Press <span class="kbd">Home</span> to ride it again</span></div>
+  </div></div>
+</section>
+
+<!-- INSERT-BEFORE -->
+</div><!-- /deck -->
+
+<!-- ============ HUD ============ -->
+<div class="hud">
+  <div class="progress" id="progress"></div>
+  <div class="tag"><span class="eartag" id="eartag" title="Tag #2026 · give it a click">01 / 36</span></div>
+  <div class="brandmark">
+    <svg class="lh-mini" aria-hidden="true"><use href="#horns"/></svg>
+    <span class="bm-txt">Solid Rock Ranch · 🤘</span>
+  </div>
+  <div class="edge edge-prev flash" id="prevBtn" role="button" aria-label="Back a slide"><span class="chev">‹</span><span class="edgelbl">Whoa</span></div>
+  <div class="edge edge-next flash" id="nextBtn" role="button" aria-label="Next slide"><span class="chev">›</span><span class="edgelbl">Giddy-up</span></div>
+  <div class="hint" id="hint">tap the sides &nbsp;‹&nbsp;›&nbsp; or use your arrow keys · press F for fullscreen · Hook 'em 🤘</div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var i = 0;
+  var progress = document.getElementById('progress');
+  var eartag = document.getElementById('eartag');
+  var hint = document.getElementById('hint');
+  var hintTimer;
+  function pad(n){return (n<10?'0':'')+n;}
+  function show(n, dir){
+    n = Math.max(0, Math.min(total-1, n));
+    if(n===i && slides[i].classList.contains('active')) {return;}
+    slides.forEach(function(s){s.classList.remove('active');});
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    i = n;
+    progress.style.width = ((i)/(total-1)*100)+'%';
+    eartag.textContent = pad(i+1)+' / '+pad(total);
+    if(location.hash !== '#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+    flashHint();
+  }
+  function next(){show(i+1);}
+  function prev(){show(i-1);}
+  function flashHint(){
+    if(i===0){hint.style.opacity=.75;return;}
+    hint.style.opacity=.75;clearTimeout(hintTimer);
+    hintTimer=setTimeout(function(){hint.style.opacity=0;},2600);
+  }
+  document.getElementById('nextBtn').addEventListener('click',next);
+  document.getElementById('prevBtn').addEventListener('click',prev);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='Spacebar'){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+    else if(e.key==='Home'){e.preventDefault();show(0);}
+    else if(e.key==='End'){e.preventDefault();show(total-1);}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}else{document.exitFullscreen&&document.exitFullscreen();}}
+  });
+  // swipe
+  var x0=null,y0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null)return;
+    var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)){ dx<0?next():prev(); }
+    x0=null;y0=null;
+  },{passive:true});
+  // deep link
+  var start = parseInt((location.hash||'').replace('#',''),10);
+  if(!isNaN(start)&&start>=1&&start<=total){i=start-1;}
+  slides[i].classList.add('active');
+  show(i);
+})();
+</script>
+
+<!-- ============ EASTER EGGS ============ -->
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  // toast
+  var t,tn=document.createElement('div');tn.className='rt';document.body.appendChild(tn);
+  function toast(msg,ms){tn.innerHTML=msg;tn.classList.add('show');clearTimeout(t);t=setTimeout(function(){tn.classList.remove('show');},ms||2600);}
+  // falling emoji
+  function rain(set,n){
+    for(var i=0;i<(n||28);i++){(function(){
+      var s=document.createElement('span');s.className='fx';
+      s.textContent=set[Math.floor(Math.random()*set.length)];
+      s.style.left=(Math.random()*100)+'vw';
+      var dur=2.4+Math.random()*2.4, delay=Math.random()*0.9;
+      s.style.setProperty('--r',(Math.random()*720-360)+'deg');
+      s.style.fontSize=(18+Math.random()*28)+'px';
+      s.style.animation='fxfall '+dur+'s linear '+delay+'s forwards';
+      document.body.appendChild(s);
+      setTimeout(function(){s.remove();},(dur+delay)*1000+250);
+    })();}
+  }
+  // burnt-orange takeover
+  var ov=document.createElement('div');ov.className='takeover';
+  ov.innerHTML='<div class="bigword">Hook ’em</div><div class="subword">🤘 Texas Forever 🤘</div>';
+  document.body.appendChild(ov);
+  function takeover(){ov.classList.add('show');rain(['🤘','🐂','⭐','🏈','🤠'],50);setTimeout(function(){ov.classList.remove('show');},2600);}
+  // typed-word eggs
+  var buf='';
+  var words={
+    hookem:takeover, texasfight:takeover, sawemoff:function(){toast('🪚 Saw ’em off? The Aggies have been tryin’ that since 1916. Still horns up. 🤘');},
+    ou:function(){toast('☠️ OU still sucks. This has been a public service announcement.');},
+    sooners:function(){toast('☠️ Sooners — as in, “sooner or later we gore ’em again.”');},
+    aggie:function(){toast('🪚 Nice try, Aggie. Wrong deck, wrong school, wrong century.');},
+    gigem:function(){toast('🪚 Gig ’em? Brother, y’all can’t even saw lumber. Hook ’em.');},
+    sips:function(){toast('🤨 We don’t say that word around here. Hook ’em.');},
+    bevo:function(){toast('🐂 Bevo says howdy. He’s a Longhorn. Obviously.');rain(['🐂'],16);},
+    moo:function(){toast('🐄 The herd says hi.');rain(['🐄','🐂'],20);},
+    shiner:function(){toast('🍺 One cold Shiner, comin’ right up. Don’t tell the cattle.');},
+    brisket:function(){toast('🔥 14 hours, post oak, no sauce. Fight me, Kevin.');},
+    willsucks:function(){toast('🤠 Will built this for free and you’re typin’ insults? Classic Kevin.');},
+    kevin:function(){toast('🤠 Yeah, you. Quit playin’ and go check the water tanks.');}
+  };
+  var keys=Object.keys(words);
+  document.addEventListener('keydown',function(e){
+    if(e.key&&e.key.length===1&&/[a-z]/i.test(e.key)){
+      buf=(buf+e.key.toLowerCase()).slice(-16);
+      for(var i=0;i<keys.length;i++){if(buf.slice(-keys[i].length)===keys[i]){words[keys[i]]();buf='';break;}}
+    }
+  });
+  // konami
+  var kc=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'],kp=0;
+  document.addEventListener('keydown',function(e){
+    var k=e.key.length===1?e.key.toLowerCase():e.key;
+    kp=(k===kc[kp])?kp+1:(k===kc[0]?1:0);
+    if(kp===kc.length){kp=0;toast('🤘 STAMPEDE UNLOCKED — the whole herd’s loose!',3400);rain(['🐂','🐄','🤘','⭐','🌾'],75);}
+  });
+  // click the longhorn emblem
+  Array.prototype.forEach.call(document.querySelectorAll('.lh-emblem'),function(el){
+    var n=0;
+    el.addEventListener('click',function(){
+      el.classList.remove('buck');void el.offsetWidth;el.classList.add('buck');
+      if(++n>=5){toast('🐂 Alright, quit pokin’ him — here comes the herd!',2800);rain(['🐂','🐄'],30);n=0;}
+      else{toast(['🐂 MOOO.','🤘 Hook ’em.','🐂 That tickles.','⭐ Don’t mess with Texas.'][Math.floor(Math.random()*4)],1700);}
+    });
+  });
+  // click the ear tag → ranch wisdom
+  var wisdom=['🤠 “Never count your cattle while they’re still droppin’.”','🤠 “A gate left open is a lesson paid twice.”','🤠 “Good fences, full freezer, and beat OU.”','🤠 “The brain remembers so your memory can go fishin’.”','🤠 “An Aggie plans the work; a Longhorn works the plan.”','🤠 “Money made on the ranch beats money lost in the glovebox.”'];
+  var et=document.getElementById('eartag');
+  if(et)et.addEventListener('click',function(){toast(wisdom[Math.floor(Math.random()*wisdom.length)],2800);});
+  // arrive at the finale → confetti, once per arrival
+  var slides=document.querySelectorAll('.slide'),last=slides[slides.length-1],fired=last.classList.contains('active');
+  new MutationObserver(function(){
+    if(last.classList.contains('active')){ if(!fired){fired=true;rain(['🤘','🐂','⭐','🌾','🍺'],60);setTimeout(function(){toast('🤘 That’s the whole trail, Kevin. Now go set it up. Hook ’em.',3800);},500);} }
+    else fired=false;
+  }).observe(deck,{subtree:true,attributes:true,attributeFilter:['class']});
+  // time-of-day howdy
+  setTimeout(function(){
+    var h=new Date().getHours(),m;
+    if(h<5)m='🌙 Burnin’ the midnight oil? Even the coyotes turned in, Kevin.';
+    else if(h<8)m='🌅 Up before the sun — somebody’s ready to ranch.';
+    else if(h<12)m='☕ Mornin’. Coffee’s on. Let’s go run the place.';
+    else if(h<17)m='🌞 Afternoon. Get outta the heat and read a spell.';
+    else if(h<21)m='🌆 Evenin’. Crack a Shiner and scroll a while.';
+    else m='🌙 Late one tonight? The Ranch Brain never sleeps — neither do you, apparently.';
+    toast(m,3400);
+  },1150);
+  // console egg
+  try{
+    console.log('%c🤘 SOLID ROCK RANCH — The Ranch Brain','font:700 20px Georgia;color:#BF5700');
+    console.log('%cBuilt by Will, modeled on his own Second Brain. Yes Kevin, there are Easter eggs — keep diggin’. Try: hookem · bevo · brisket · moo · ou … or the Konami code. Hook ’em.','color:#9E3B1B;font-size:13px');
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>
